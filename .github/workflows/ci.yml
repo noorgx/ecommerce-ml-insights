@@ -80,7 +80,7 @@ jobs:
           curl -sf --retry 20 --retry-all-errors --retry-delay 2 http://localhost:8000/health
           curl -sf -X POST http://localhost:8000/v1/sentiment -H 'content-type: application/json' -d '{"texts":["chegou quebrado"]}'
       - name: Trivy scan (API image)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: shopml-api:ci
           severity: CRITICAL,HIGH
