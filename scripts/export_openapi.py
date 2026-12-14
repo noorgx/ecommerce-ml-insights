@@ -13,5 +13,5 @@ if "--check" in sys.argv:
         sys.exit("contracts/openapi.json is out of date: run python scripts/export_openapi.py")
     print("openapi contract up to date")
 else:
-    out.write_text(spec)
+    out.write_text(spec, encoding="utf-8", newline="\n")
     print(f"wrote {out}")
