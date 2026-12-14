@@ -1,0 +1,497 @@
+{
+  "components": {
+    "schemas": {
+      "ChurnRequest": {
+        "properties": {
+          "customers": {
+            "items": {
+              "$ref": "#/components/schemas/CustomerFeatures"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Customers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "customers"
+        ],
+        "title": "ChurnRequest",
+        "type": "object"
+      },
+      "ChurnResponse": {
+        "properties": {
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/ChurnScore"
+            },
+            "title": "Scores",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "scores"
+        ],
+        "title": "ChurnResponse",
+        "type": "object"
+      },
+      "ChurnScore": {
+        "properties": {
+          "churn_probability": {
+            "title": "Churn Probability",
+            "type": "number"
+          },
+          "customer_id": {
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "risk_band": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Risk Band",
+            "type": "string"
+          },
+          "top_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "title": "Top Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "customer_id",
+          "churn_probability",
+          "risk_band",
+          "top_reasons"
+        ],
+        "title": "ChurnScore",
+        "type": "object"
+      },
+      "CustomerFeatures": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_365": {
+            "minimum": 0.0,
+            "title": "Amount 365",
+            "type": "number"
+          },
+          "amount_90": {
+            "minimum": 0.0,
+            "title": "Amount 90",
+            "type": "number"
+          },
+          "avg_basket": {
+            "minimum": 0.0,
+            "title": "Avg Basket",
+            "type": "number"
+          },
+          "avg_gap_days": {
+            "minimum": 0.0,
+            "title": "Avg Gap Days",
+            "type": "number"
+          },
+          "customer_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "invoices_365": {
+            "minimum": 1.0,
+            "title": "Invoices 365",
+            "type": "number"
+          },
+          "invoices_90": {
+            "minimum": 0.0,
+            "title": "Invoices 90",
+            "type": "number"
+          },
+          "is_uk": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Is Uk",
+            "type": "integer"
+          },
+          "products_365": {
+            "minimum": 0.0,
+            "title": "Products 365",
+            "type": "number"
+          },
+          "recency_days": {
+            "minimum": 0.0,
+            "title": "Recency Days",
+            "type": "number"
+          },
+          "snapshot_month": {
+            "description": "Month of the scoring date (season effect)",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Snapshot Month",
+            "type": "integer"
+          },
+          "tenure_days": {
+            "minimum": 0.0,
+            "title": "Tenure Days",
+            "type": "number"
+          },
+          "trend_90": {
+            "minimum": 0.0,
+            "title": "Trend 90",
+            "type": "number"
+          }
+        },
+        "required": [
+          "customer_id",
+          "recency_days",
+          "tenure_days",
+          "invoices_365",
+          "amount_365",
+          "invoices_90",
+          "amount_90",
+          "avg_basket",
+          "products_365",
+          "avg_gap_days",
+          "trend_90",
+          "is_uk",
+          "snapshot_month"
+        ],
+        "title": "CustomerFeatures",
+        "type": "object"
+      },
+      "ForecastPoint": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "lower80": {
+            "title": "Lower80",
+            "type": "number"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "number"
+          },
+          "upper80": {
+            "title": "Upper80",
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "orders",
+          "lower80",
+          "upper80"
+        ],
+        "title": "ForecastPoint",
+        "type": "object"
+      },
+      "ForecastResponse": {
+        "properties": {
+          "horizon_days": {
+            "title": "Horizon Days",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "horizon_days",
+          "points"
+        ],
+        "title": "ForecastResponse",
+        "type": "object"
+      },
+      "Problem": {
+        "description": "RFC 9457 problem details.",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "instance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instance"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "default": "about:blank",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status"
+        ],
+        "title": "Problem",
+        "type": "object"
+      },
+      "Reason": {
+        "properties": {
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "impact": {
+            "description": "SHAP value in log-odds; positive raises churn risk",
+            "title": "Impact",
+            "type": "number"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "feature",
+          "value",
+          "impact"
+        ],
+        "title": "Reason",
+        "type": "object"
+      },
+      "SentimentRequest": {
+        "properties": {
+          "texts": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Texts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "texts"
+        ],
+        "title": "SentimentRequest",
+        "type": "object"
+      },
+      "SentimentResponse": {
+        "properties": {
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SentimentResult"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "results"
+        ],
+        "title": "SentimentResponse",
+        "type": "object"
+      },
+      "SentimentResult": {
+        "properties": {
+          "label": {
+            "enum": [
+              "negative",
+              "neutral",
+              "positive"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "probabilities": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Probabilities",
+            "type": "object"
+          }
+        },
+        "required": [
+          "label",
+          "probabilities"
+        ],
+        "title": "SentimentResult",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Churn risk with reasons, review sentiment and an order forecast. Showcase project.",
+    "title": "shopml scoring API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Health Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/v1/churn/score": {
+      "post": {
+        "operationId": "churn_score_v1_churn_score_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChurnRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurnResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Churn Score"
+      }
+    },
+    "/v1/forecast": {
+      "get": {
+        "operationId": "forecast_view_v1_forecast_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Forecast View"
+      }
+    },
+    "/v1/sentiment": {
+      "post": {
+        "operationId": "sentiment_v1_sentiment_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentimentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentimentResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Sentiment"
+      }
+    }
+  }
+}

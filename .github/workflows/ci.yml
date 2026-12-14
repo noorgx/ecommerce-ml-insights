@@ -1,0 +1,100 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
+  pull_request:
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: 0.12.15
+  HF_HUB_DISABLE_TELEMETRY: '1'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - run: uv sync --frozen --all-extras
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src
+      - run: uv run pytest -q --cov=shopml --cov-report=term
+      - name: OpenAPI contract unchanged
+        run: uv run python scripts/export_openapi.py --check
+
+  pipeline:
+    # Real data, sample mode: proves fetch, contracts, every stage and the report end to end.
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            data/raw
+            ~/.cache/huggingface
+          key: data-and-models-${{ hashFiles('src/shopml/config.py', 'src/shopml/nlp.py') }}
+      - run: uv sync --frozen --all-extras
+      - name: Pipeline (sample)
+        run: uv run shopml run --sample
+      - name: Report
+        run: uv run shopml report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artifacts
+          path: artifacts
+          retention-days: 7
+
+  images:
+    needs: pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: artifacts, path: artifacts }
+      - name: Build API and app images
+        run: |
+          docker build -t shopml-api:ci .
+          docker build -t shopml-app:ci -f app/Dockerfile .
+      - name: API smoke test in the container
+        run: |
+          docker run -d --name api -p 8000:8000 shopml-api:ci
+          curl -sf --retry 20 --retry-all-errors --retry-delay 2 http://localhost:8000/health
+          curl -sf -X POST http://localhost:8000/v1/sentiment -H 'content-type: application/json' -d '{"texts":["chegou quebrado"]}'
+      - name: Trivy scan (API image)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: shopml-api:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: deploy/terraform } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: 1.15.0 }
+      - run: terraform fmt -check
+      - run: terraform init -backend=false
+      - run: terraform validate

@@ -1,0 +1,3 @@
+apiVersion: 1
+providers:
+  - { name: shopml, folder: shopml, type: file, options: { path: /var/lib/grafana/dashboards } }

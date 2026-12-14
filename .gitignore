@@ -1,0 +1,14 @@
+.venv/
+data/
+artifacts/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+*.log
+deploy/terraform/.terraform/
+deploy/terraform/.terraform.lock.hcl
+*.tfstate*
+.env
