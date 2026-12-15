@@ -203,9 +203,10 @@ with tab_churn:
             y="feature",
             orientation="h",
             hover_data=["value"],
-            color=local["impact"] > 0,
-            color_discrete_map={True: "#c92a2a", False: "#2b8a3e"},
-            title="SHAP: red raises churn risk",
+            color=local["impact"].gt(0).map({True: "raises churn risk", False: "lowers churn risk"}),
+            color_discrete_map={"raises churn risk": "#c92a2a", "lowers churn risk": "#2b8a3e"},
+            labels={"color": ""},
+            title="Why this score (SHAP)",
         ),
         width="stretch",
     )
@@ -237,6 +238,10 @@ with tab_rev:
             r = httpx.post(f"{API}/v1/sentiment", json={"texts": [text]}, timeout=10)
             r.raise_for_status()
             res = r.json()["results"][0]
-            st.success(f"{res['label']}  {res['probabilities']}")
+            probs = res["probabilities"]
+            st.success(f"**{res['label'].capitalize()}** ({probs[res['label']]:.0%})")
+            cols = st.columns(len(probs))
+            for col, (label, p) in zip(cols, sorted(probs.items(), key=lambda kv: -kv[1]), strict=True):
+                col.metric(label.capitalize(), f"{p:.0%}")
         except httpx.HTTPError as e:
             st.error(f"Scoring API not reachable at {API}: {e}")
