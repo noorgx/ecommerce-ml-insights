@@ -22,6 +22,16 @@ Ecommerce analytics on public data: A/B test analysis, a sales forecast, a churn
 | What do unhappy customers write about? | Missing items 19%, defects 19%, cancellation and refund 17%, late delivery 17%, not delivered 12% (2,682 negative reviews) |
 | Best sentiment model? | TF-IDF + logistic regression: macro F1 0.662, the same as MiniLM embeddings (0.661) at 1/33 of the cost; zero-shot DistilBERT 0.508 |
 
+## Screenshots
+Streamlit app and scoring API run locally on the built artifacts (public data).
+
+| | |
+|---|---|
+| ![Overview](docs/screenshots/01-overview.png) **Overview:** 96,478 delivered orders, late share, mean review, orders per month | ![A/B](docs/screenshots/02-ab-tests.png) **A/B tests:** 381 tests, 105 raw wins, 68 after Benjamini-Hochberg, lift with 95% CI |
+| ![Forecast](docs/screenshots/03-forecast.png) **Forecast:** XGBoost 28 days ahead with 80% conformal interval, backtest per model | ![Churn](docs/screenshots/04-churn.png) **Churn:** ROC AUC 0.765, global SHAP, calibration by decile |
+| ![Why](docs/screenshots/05-churn-why.png) **Retention campaign value and per-customer SHAP** | ![Reviews](docs/screenshots/06-reviews.png) **Reviews:** 3 sentiment models compared, complaint themes |
+| ![Score](docs/screenshots/07-score.png) **Live scoring** through the API | ![API](docs/screenshots/08-api.png) **Scoring API** (OpenAPI) |
+
 ## How it works
 
 | Concern | How |
