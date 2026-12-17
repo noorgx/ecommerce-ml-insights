@@ -1,0 +1,8 @@
+01-overview.png: "Overview: 96,478 delivered orders, late share, mean review, orders per month"
+02-ab-tests.png: "A/B tests: 381 tests, 105 raw wins, 68 after Benjamini-Hochberg, lift with 95% CI"
+03-forecast.png: "Forecast: XGBoost 28 days ahead with 80% conformal interval, backtest per model"
+04-churn.png: "Churn: ROC AUC 0.765, global SHAP, calibration by decile"
+05-churn-why.png: "Retention campaign value and per-customer SHAP"
+06-reviews.png: "Reviews: 3 sentiment models compared, complaint themes"
+07-score.png: "Live scoring through the API"
+08-api.png: "Scoring API (OpenAPI)"
